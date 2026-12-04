@@ -11,6 +11,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       sudo \
       git \
+      nano \
       git-lfs \
       wget \
       curl \
@@ -32,11 +33,12 @@ RUN printf '%s\n' \
     'jovyan ALL=(ALL) NOPASSWD:ALL' \
     'Defaults:jovyan !requiretty' \
     > /etc/sudoers.d/jovyan && \
+    sudo su - jovyan \
     chmod 0440 /etc/sudoers.d/jovyan
     
 USER $NB_UID
 
 # Keep the notebooks bundled with this repository available in Jupyter.
-COPY --chown=1000:100 notebooks/ /home/mrx/
+COPY --chown=1000:100 notebooks/ /home/jovyan/
 
-WORKDIR /home/mrx
+WORKDIR /home/jovyan
