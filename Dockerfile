@@ -28,14 +28,12 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Permit the normal Jupyter user to use sudo without a password.
-# Binder may still enforce no-new-privileges at runtime.
 RUN printf '%s\n' \
-      'mrx ALL=(ALL) NOPASSWD:ALL' \
-      'Defaults:mrx !requiretty' \
-    > /etc/sudoers.d/mrx && \
+    'jovyan ALL=(ALL) NOPASSWD:ALL' \
+    'Defaults:jovyan !requiretty' \
+    > /etc/sudoers.d/jovyan && \
     chmod 0440 /etc/sudoers.d/jovyan
-
+    
 USER $NB_UID
 
 # Keep the notebooks bundled with this repository available in Jupyter.
