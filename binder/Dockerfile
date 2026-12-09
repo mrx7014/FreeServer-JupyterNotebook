@@ -1,38 +1,29 @@
-FROM almondsh/almond:0.15.0
+FROM almondsh/almond:latest
 
+# Install system packages while the image is being built.
+# The runtime remains the normal Jupyter user (jovyan).
 USER root
+
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-      sudo \
-      git \
-      git-lfs \
-      wget \
-      curl \
-      unzip \
-      zip \
-      jq \
-      tmux \
-      rsync \
-      build-essential \
-      cmake \
-      graphviz \
-      openssh-client \
-      ca-certificates && \
-    git lfs install --system && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+# 1. Install network and security tools for Recon & LPE
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 net-tools nmap tcpdump strace \
+    libcap2-bin psmisc procps curl wget git \
+    && rm -rf /var/lib/apt/lists/*
 
-# This grants sudo in runtimes that allow privilege escalation. Public Binder
-# may still block sudo at runtime with no-new-privileges.
+# 2. Configure passwordless sudo for jovyan
 RUN printf '%s\n' \
-      'jovyan ALL=(ALL) NOPASSWD:ALL' \
-      'Defaults:jovyan !requiretty' \
+    'jovyan ALL=(ALL) NOPASSWD:ALL' \
+    'Defaults:jovyan !requiretty' \
     > /etc/sudoers.d/jovyan && \
     chmod 0440 /etc/sudoers.d/jovyan
 
-USER ${NB_UID}
-COPY --chown=1000:100 notebooks/ /home/jovyan/
+# 3. Switch back to the default Jupyter user
+USER $NB_UID
+
+# 4. Keep the notebooks bundled with this repository available in Jupyter.
+COPY --chown=$NB_UID:$NB_GID notebooks/ /home/jovyan/
+
 WORKDIR /home/jovyan
