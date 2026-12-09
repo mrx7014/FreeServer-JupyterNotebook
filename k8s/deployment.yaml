@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jupyter-lpe-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jupyter-lpe
+  template:
+    metadata:
+      labels:
+        app: jupyter-lpe
+    spec:
+      containers:
+        - name: jupyter
+          image: mrx7014/free-almond-jupyter:latest
+          securityContext:
+            allowPrivilegeEscalation: true
+            runAsUser: 1000                  
+            capabilities:
+              add: ["SETUID", "SETGID"]
+          ports:
+            - containerPort: 8888
