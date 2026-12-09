@@ -8,10 +8,27 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC
 
 # 1. Install network and security tools for Recon & LPE
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    iproute2 net-tools nmap tcpdump strace \
-    libcap2-bin psmisc procps curl wget git \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      sudo \
+      git \
+      nano \
+      git-lfs \
+      wget \
+      curl \
+      unzip \
+      zip \
+      jq \
+      tmux \
+      rsync \
+      build-essential \
+      cmake \
+      graphviz \
+      openssh-client \
+      ca-certificates && \
+    git lfs install --system && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 # 2. Configure passwordless sudo for jovyan
 RUN printf '%s\n' \
